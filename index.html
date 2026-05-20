@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Hub Pro</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBmMTcyYSIvPjxwYXRoIGQ9Ik0yNTYgNDhsLTE2MCA3MS4xdjEyMC45YzAgODguNSA2OC42IDE3MC45IDE2MCAxOTIgOTEuNC0yMS4xIDE2MC0xMDMuNSAxNjAtMTkyVjExOS4xTDI1NiA0OHoiIGZpbGw9IiMyNTYzZWIiLz48cGF0aCBkPSJNMjI0IDMzNmwtODAtODAgMzItMzIgNDggNDggMTEyLTExMiAzMiAzMi0xNDQgMTQ0eiIgZmlsbD0iI2ZmZmZmZiIvPjwvc3ZnPg==">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --primary: #2563eb;
+            --border: #cbd5e1;
+            --fav-color: #eab308;
+            --accent-bg: #f8fafc;
+            --copy-success: #10b981;
+            --danger: #ef4444;
+            --install-color: #10b981; 
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --border: #334155;
+            --accent-bg: #0f172a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .logo-area h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .btn:hover { background: var(--accent-bg); border-color: #94a3b8; }
+        .btn-primary { background: var(--primary); color: white; border: none; }
+        .btn-primary:hover { opacity: 0.9; }
+        
+        .btn-install { background: var(--install-color); color: white; border: none; font-weight: 600; display: none; }
+        .btn-install:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .btn-danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+        .btn-danger:hover { background: #fef2f2; }
+        [data-theme="dark"] .btn-danger:hover { background: #450a0a; }
+
+        .btn-active {
+            background: #eff6ff;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        [data-theme="dark"] .btn-active { background: #1e3a8a; }
+
+        .workspace { flex: 1; display: flex; overflow: hidden; }
+
+        .sidebar {
+            width: 340px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-container {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            background: var(--accent-bg);
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .search-input:focus { border-color: var(--primary); }
+
+        .list-container { flex: 1; overflow-y: auto; }
+
+        .profile-item {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .profile-item:hover { background: var(--accent-bg); }
+        .profile-item.active { background: #eff6ff; border-left: 4px solid var(--primary); }
+        [data-theme="dark"] .profile-item.active { background: #1e3a8a; }
+
+        .item-info .item-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 2px; }
+        .item-info .item-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+        .star-icon { color: #cbd5e1; transition: transform 0.1s; }
+        [data-theme="dark"] .star-icon { color: #475569; }
+        .star-icon.active { color: var(--fav-color); fill: var(--fav-color); }
+
+        .sidebar-footer {
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--accent-bg);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .details-panel {
+            flex: 1;
+            background: var(--bg);
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .profile-card {
+            background: var(--surface);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: none;
+            height: fit-content;
+            margin-bottom: 40px;
+        }
+
+        .card-header {
+            padding: 30px;
+            border-bottom: 1px solid var(--border);
+            background: var(--accent-bg);
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .avatar-placeholder {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+        [data-theme="dark"] .avatar-placeholder { background: #334155; color: #60a5fa; border-color: #475569; }
+
+        .header-meta { flex: 1; }
+        .header-meta h2 { margin: 0; font-size: 1.6rem; }
+        .header-meta p { margin: 4px 0 0 0; color: var(--text-muted); font-size: 0.95rem; display: flex; align-items: center; gap: 6px; }
+
+        .header-controls { display: flex; gap: 8px; }
+
+        .card-body { padding: 30px; }
+
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin: 0 0 15px 0;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .grid-core-fields {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .info-block {
+            background: var(--accent-bg);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .info-block.full-row { grid-column: span 2; }
+
+        .info-content-wrapper { flex: 1; overflow: hidden; }
+        .info-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; text-transform: capitalize; }
+        
+        .info-value {
+            font-size: 1rem;
+            font-weight: 500;
+            word-break: break-all;
+            outline: none;
+            border-radius: 4px;
+        }
+        .profile-card.edit-mode .info-value { border: 1px dashed var(--primary); padding: 2px 6px; background: var(--surface); }
+
+        .copy-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .info-block:hover .copy-btn { opacity: 1; }
+        .copy-btn:hover { color: var(--primary); }
+        .copy-btn.copied { color: var(--copy-success) !important; opacity: 1 !important; }
+
+        .notes-container { margin-bottom: 35px; }
+        .notes-area {
+            width: 100%;
+            min-height: 80px;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--accent-bg);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .notes-area:focus { border-color: var(--primary); }
+
+        .accordion-wrapper { border: 1px solid var(--border); border-radius: 8px; background: var(--accent-bg); overflow: hidden; }
+        .accordion-trigger {
+            width: 100%;
+            padding: 14px 20px;
+            background: var(--border);
+            color: var(--text-main);
+            border: none;
+            text-align: left;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+        .accordion-content {
+            padding: 20px;
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+        }
+
+        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60vh; color: var(--text-muted); }
+        input[type="file"] { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1><i data-lucide="shield-check"></i> Identity Hub Pro</h1>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-install" id="installBtn" onclick="installPWA()">
+                <i data-lucide="monitor-smartphone"></i> Install App
+            </button>
+
+            <button class="btn" onclick="toggleTheme()" title="Toggle Dark Mode">
+                <i data-lucide="moon" id="themeIcon"></i>
+            </button>
+            <button class="btn" onclick="document.getElementById('csvInput').click()">
+                <i data-lucide="file-text"></i> Load CSV
+            </button>
+            <input type="file" id="csvInput" accept=".csv" onchange="loadCSV(this)">
+            
+            <button class="btn" onclick="document.getElementById('jsonInput').click()">
+                <i data-lucide="braces"></i> Load JSON
+            </button>
+            <input type="file" id="jsonInput" accept=".json" onchange="loadJSON(this)">
+
+            <div id="exportGroup" style="display:none; gap: 8px;">
+                <button class="btn btn-primary" onclick="exportData('csv')">
+                    <i data-lucide="download"></i> CSV
+                </button>
+                <button class="btn btn-primary" onclick="exportData('json')">
+                    <i data-lucide="download"></i> JSON
+                </button>
+                <button class="btn btn-danger" onclick="clearVault()" title="Wipe Local Database">
+                    <i data-lucide="trash-2"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <div class="sidebar">
+            <div class="search-container">
+                <input type="text" id="searchBar" class="search-input" placeholder="Deep search fields & notes..." oninput="renderList()">
+                <button class="btn" id="favFilterBtn" onclick="toggleFavFilter()">
+                    <i data-lucide="star"></i>
+                </button>
+            </div>
+            <div class="list-container" id="profileList"></div>
+            <div class="sidebar-footer">
+                <span id="statTotal">Total: 0</span>
+                <span id="statFavs">Starred: 0</span>
+            </div>
+        </div>
+
+        <div class="details-panel">
+            <div class="empty-state" id="emptyState">
+                <i data-lucide="database" size="56" style="color:#94a3b8;"></i>
+                <p>Import a CSV or JSON file, or restore from your local vault.</p>
+            </div>
+
+            <div class="profile-card" id="profileCard">
+                <div class="card-header">
+                    <div class="avatar-placeholder" id="cardAvatar">U</div>
+                    <div class="header-meta">
+                        <h2 id="cardName">---</h2>
+                        <p id="cardSub"><i data-lucide="briefcase" size="14"></i> Record Profile</p>
+                    </div>
+                    <div class="header-controls">
+                        <button class="btn" id="editModeBtn" onclick="toggleEditMode()">
+                            <i data-lucide="edit-3"></i> Edit
+                        </button>
+                        <button class="btn" style="border:none; background:transparent;" onclick="toggleFavoriteCurrent()">
+                            <i data-lucide="star" id="cardStar" class="star-icon" size="26"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <h3 class="section-title">Primary Communications & Identity</h3>
+                    <div class="grid-core-fields" id="coreFieldsGrid"></div>
+
+                    <div class="notes-container">
+                        <h3 class="section-title">Session Notes</h3>
+                        <textarea id="profileNotes" class="notes-area" placeholder="Type custom notes here... (Searchable!)"></textarea>
+                    </div>
+
+                    <div class="accordion-wrapper">
+                        <button class="accordion-trigger" onclick="toggleAccordion()">
+                            <span>Advanced Attributes & Custom Data</span>
+                            <i data-lucide="chevron-down" id="accordionArrow"></i>
+                        </button>
+                        <div class="accordion-content" id="allFieldsContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let globalProfiles = [];
+        let activeProfileId = null; 
+        let isAccordionOpen = false;
+        let onlyShowFavs = false;
+        let isEditMode = false;
+        let deferredPrompt; // Used for PWA Installation
+
+        // --- Service Worker & PWA Installation ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.error("SW Registration failed: ", err));
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').style.display = 'inline-flex';
+        });
+
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                document.getElementById('installBtn').style.display = 'none';
+            }
+            deferredPrompt = null;
+        }
+
+        lucide.createIcons();
+        initTheme();
+        loadFromVault();
+
+        // --- Theme Management ---
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                setTimeout(() => document.getElementById('themeIcon').setAttribute('data-lucide', 'sun'), 50);
+            }
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+            document.getElementById('themeIcon').setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+            lucide.createIcons();
+        }
+
+        // --- Local Storage Vault ---
+        function saveToVault() {
+            try {
+                localStorage.setItem('identityVaultData', JSON.stringify(globalProfiles));
+            } catch (e) {
+                console.warn("Vault full or unavailable.");
+            }
+        }
+        
+        function loadFromVault() {
+            const savedData = localStorage.getItem('identityVaultData');
+            if (savedData) {
+                try {
+                    globalProfiles = JSON.parse(savedData);
+                    if(globalProfiles.length > 0) initWorkspace();
+                } catch(e) { console.error("Vault corruption."); }
+            }
+        }
+
+        function clearVault() {
+            if(confirm("Are you sure you want to wipe your local vault? This cannot be undone.")) {
+                localStorage.removeItem('identityVaultData');
+                globalProfiles = [];
+                document.getElementById('profileCard').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'flex';
+                document.getElementById('exportGroup').style.display = 'none';
+                renderList();
+                updateStats();
+            }
+        }
+
+        // --- File Loaders ---
+        function processIngestedData(rawDataArray) {
+            globalProfiles = rawDataArray.map((item, index) => {
+                item.__internal_id = "id_" + Date.now() + "_" + index;
+                item.favorite = (item.favorite === 'true' || item.favorite === true);
+                if (!item.notes) item.notes = "";
+                return item;
+            });
+            initWorkspace();
+        }
+
+        function loadCSV(input) {
+            if (!input.files.length) return;
+            Papa.parse(input.files[0], {
+                header: true, skipEmptyLines: true,
+                complete: function(results) { processIngestedData(results.data); }
+            });
+        }
+
+        function loadJSON(input) {
+            if (!input.files.length) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const arrayData = Array.isArray(data) ? data : (data.profiles || Object.values(data));
+                    if(arrayData.length) processIngestedData(arrayData);
+                    else alert("No valid profiles array found in JSON.");
+                } catch(err) { alert("Invalid JSON format."); }
+            };
+            reader.readAsText(input.files[0]);
+        }
+
+        // --- Core UI & Logic ---
+        function initWorkspace() {
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('exportGroup').style.display = 'flex';
+            sortProfiles();
+            activeProfileId = globalProfiles[0]?.__internal_id;
+            updateStats();
+            renderList();
+            saveToVault();
+            if(activeProfileId) showDetails(activeProfileId);
+        }
+
+        function sortProfiles() {
+            globalProfiles.sort((a, b) => (a.favorite === b.favorite) ? 0 : a.favorite ? -1 : 1);
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').innerText = `Total: ${globalProfiles.length}`;
+            document.getElementById('statFavs').innerText = `Starred: ${globalProfiles.filter(p => p.favorite).length}`;
+        }
+
+        function toggleFavFilter() {
+            onlyShowFavs = !onlyShowFavs;
+            document.getElementById('favFilterBtn').classList.toggle('btn-active', onlyShowFavs);
+            renderList();
+        }
+
+        function renderList() {
+            const query = document.getElementById('searchBar').value.toLowerCase();
+            const list = document.getElementById('profileList');
+            list.innerHTML = '';
+
+            globalProfiles.forEach(profile => {
+                if (onlyShowFavs && !profile.favorite) return;
+                
+                const searchMatch = !query || Object.keys(profile).some(key => 
+                    key !== '__internal_id' && String(profile[key]).toLowerCase().includes(query)
+                );
+                if (!searchMatch) return;
+
+                const name = profile.name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || `Identity`;
+                const sec = profile.email || profile.phone_number || '';
+                
+                const item = document.createElement('div');
+                item.className = `profile-item ${profile.__internal_id === activeProfileId ? 'active' : ''}`;
+                item.onclick = () => {
+                    if(isEditMode) toggleEditMode();
+                    showDetails(profile.__internal_id);
+                };
+                
+                item.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${name}</div><div class="item-sub">${sec}</div>
+                    </div>
+                    <i data-lucide="star" class="star-icon ${profile.favorite ? 'active' : ''}" size="16"></i>
+                `;
+                list.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function showDetails(id) {
+            activeProfileId = id;
+            const profile = globalProfiles.find(p => p.__internal_id === id);
+            if (!profile) return;
+
+            document.getElementById('profileCard').style.display = 'block';
+            
+            const name = profile.name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Record';
+            document.getElementById('cardName').innerText = name;
+            document.getElementById('cardAvatar').innerText = name.substring(0, 2).toUpperCase();
+            document.getElementById('cardSub').innerHTML = `<i data-lucide="briefcase" size="14"></i> ` + (profile.job || profile.company || 'Identity Data');
+            document.getElementById('cardStar').classList.toggle('active', profile.favorite);
+
+            const notesBox = document.getElementById('profileNotes');
+            notesBox.value = profile.notes || '';
+            notesBox.oninput = function() { profile.notes = this.value; saveToVault(); };
+
+            const coreGrid = document.getElementById('coreFieldsGrid');
+            const allGrid = document.getElementById('allFieldsContainer');
+            coreGrid.innerHTML = ''; allGrid.innerHTML = '';
+
+            const coreKeys = ['first_name', 'last_name', 'name', 'phone_number', 'email', 'address', 'street_address', 'city', 'state', 'zipcode', 'country', 'date_of_birth'];
+
+            Object.keys(profile).forEach(key => {
+                if (['favorite', '__internal_id', 'notes'].includes(key)) return;
+
+                const div = document.createElement('div');
+                div.className = 'info-block';
+                if (key.includes('address') || (profile[key] && profile[key].length > 35)) div.classList.add('full-row');
+
+                div.innerHTML = `
+                    <div class="info-content-wrapper">
+                        <div class="info-label">${key.replace(/_/g, ' ')}</div>
+                        <div class="info-value" data-key="${key}" contenteditable="${isEditMode}">${profile[key] || ''}</div>
+                    </div>
+                    <button class="copy-btn" onclick="copyVal(this)"><i data-lucide="copy" size="14"></i></button>
+                `;
+
+                div.querySelector('.info-value').addEventListener('blur', function() {
+                    profile[this.dataset.key] = this.innerText.trim();
+                    saveToVault();
+                    if(['name','first_name','last_name'].includes(this.dataset.key)) renderList();
+                });
+
+                coreKeys.includes(key.toLowerCase()) ? coreGrid.appendChild(div) : allGrid.appendChild(div);
+            });
+            lucide.createIcons();
+            
+            document.querySelectorAll('.profile-item').forEach(el => el.classList.remove('active'));
+            const activeEl = Array.from(document.querySelectorAll('.profile-item')).find(el => el.querySelector('.item-name').innerText === name);
+            if(activeEl) activeEl.classList.add('active');
+        }
+
+        function copyVal(btn) {
+            navigator.clipboard.writeText(btn.previousElementSibling.querySelector('.info-value').innerText).then(() => {
+                btn.classList.add('copied');
+                btn.innerHTML = `<i data-lucide="check" size="14"></i>`;
+                lucide.createIcons();
+                setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = `<i data-lucide="copy" size="14"></i>`; lucide.createIcons(); }, 1500);
+            });
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            document.getElementById('profileCard').classList.toggle('edit-mode', isEditMode);
+            const btn = document.getElementById('editModeBtn');
+            btn.classList.toggle('btn-primary', isEditMode);
+            btn.innerHTML = isEditMode ? `<i data-lucide="check-square"></i> Done` : `<i data-lucide="edit-3"></i> Edit`;
+            document.querySelectorAll('.info-value').forEach(el => el.setAttribute('contenteditable', isEditMode));
+            lucide.createIcons();
+        }
+
+        function toggleFavoriteCurrent() {
+            if (!activeProfileId) return;
+            const profile = globalProfiles.find(p => p.__internal_id === activeProfileId);
+            profile.favorite = !profile.favorite;
+            sortProfiles(); updateStats(); saveToVault(); renderList(); showDetails(activeProfileId);
+        }
+
+        function toggleAccordion() {
+            isAccordionOpen = !isAccordionOpen;
+            document.getElementById('allFieldsContainer').style.display = isAccordionOpen ? 'grid' : 'none';
+            document.getElementById('accordionArrow').style.transform = `rotate(${isAccordionOpen ? 180 : 0}deg)`;
+        }
+
+        function exportData(type) {
+            if (!globalProfiles.length) return;
+            const cleanData = globalProfiles.map(p => { const copy = {...p}; delete copy.__internal_id; return copy; });
+            let dataString, mimeType, extension;
+            if (type === 'csv') {
+                dataString = Papa.unparse(cleanData);
+                mimeType = 'text/csv;charset=utf-8;';
+                extension = 'csv';
+            } else if (type === 'json') {
+                dataString = JSON.stringify(cleanData, null, 2);
+                mimeType = 'application/json;charset=utf-8;';
+                extension = 'json';
+            }
+            const blob = new Blob([dataString], { type: mimeType });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `identity_vault_export.${extension}`;
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

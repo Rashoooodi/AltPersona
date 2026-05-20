@@ -1,0 +1,17 @@
+{
+  "name": "Identity Hub Pro",
+  "short_name": "ID Hub",
+  "description": "Offline Enterprise Profile Manager",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBmMTcyYSIvPjxwYXRoIGQ9Ik0yNTYgNDhsLTE2MCA3MS4xdjEyMC45YzAgODguNSA2OC42IDE3MC45IDE2MCAxOTIgOTEuNC0yMS4xIDE2MC0xMDMuNSAxNjAtMTkyVjExOS4xTDI1NiA0OHoiIGZpbGw9IiMyNTYzZWIiLz48cGF0aCBkPSJNMjI0IDMzNmwtODAtODAgMzItMzIgNDggNDggMTEyLTExMiAzMiAzMi0xNDQgMTQ0eiIgZmlsbD0iI2ZmZmZmZiIvPjwvc3ZnPg==",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
